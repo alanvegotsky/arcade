@@ -115,7 +115,7 @@ footer{margin-top:22px;color:#8b879c;font-size:13.5px;line-height:1.6}
     <span class="tags"><span class="tag">3-4</span><span class="tag link">room link</span></span>
   </a>
 
-  <a class="card" data-c="board party" href="https://boardgamearena.com/" target="_blank" rel="noopener">
+  <a class="card" data-c="two board party" href="https://boardgamearena.com/" target="_blank" rel="noopener">
     <span class="tile" style="background:linear-gradient(145deg,#1d2233,#3c4a75)" aria-hidden="true">🎲</span>
     <span class="name">Board Game Arena</span>
     <span class="what">1,500+ real board games. Most free.</span>
@@ -213,7 +213,7 @@ footer{margin-top:22px;color:#8b879c;font-size:13.5px;line-height:1.6}
       c.style.display=ok?'':'none';
       if(ok)shown++;
     });
-    count.textContent=shown+' games';
+    count.textContent=shown+(shown===1?' game':' games');
   }
   chips.forEach(function(b){
     b.addEventListener('click',function(){
