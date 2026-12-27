@@ -55,6 +55,16 @@ h1{margin:0;font-size:clamp(38px,9vw,76px);line-height:.98;font-weight:900;lette
 footer{margin-top:26px;color:#8b879c;font-size:14px;line-height:1.6}
 footer a{color:var(--cyan)}
 a{color:var(--cyan)}
+.flow{display:flex;flex-direction:column;gap:16px}
+.phone{order:2;border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,#1b1b28,#12121b)}
+.phone h2{margin:0 0 4px;font-size:20px}
+.phone .hint{margin:0 0 12px;color:var(--dim);font-size:15px}
+.phone .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.phone a.play{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#20202e;min-height:64px;color:var(--ink)}
+.phone a.play:hover{border-color:var(--gold)}
+.phone a.play strong{font-size:18px}
+.phone a.play span{color:var(--dim);font-size:14px}
+@media(max-width:619px){.phone{order:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -81,7 +91,18 @@ a{color:var(--cyan)}
     <p class="count" id="count"></p>
   </section>
 
+  <div class="flow">
+  <section class="phone" aria-labelledby="phone-title">
+    <h2 id="phone-title">Play with your thumb</h2>
+    <p class="hint">Two classics that work on a phone, no keys needed.</p>
+    <div class="plist">
+      <a class="play" href="https://tetris.com/play-tetris" target="_blank" rel="noopener"><strong>Tetris</strong><span>The official Tetris site. Tap play.</span></a>
+      <a class="play" href="https://doodles.google/doodle/30th-anniversary-of-pac-man/" target="_blank" rel="noopener"><strong>Pac-Man</strong><span>Google's playable Pac-Man. Tap the board.</span></a>
+    </div>
+  </section>
+
   <div class="grid" id="grid"></div>
+  </div>
 
   <section class="how">
     <h2>How to play</h2>
@@ -89,7 +110,7 @@ a{color:var(--cyan)}
       <li>Click the game screen once, then use the keyboard.</li>
       <li>Arrow keys move. Ctrl and Alt are the buttons.</li>
       <li>5 puts in a coin, 1 starts a one-player game.</li>
-      <li>On a phone there are no keys, so use a computer for the best game.</li>
+      <li>On a phone the machines below can't be steered, because they expect arrow keys. Use a computer, or pair a Bluetooth controller to the phone.</li>
     </ul>
   </section>
 
