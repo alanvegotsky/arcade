@@ -41,10 +41,12 @@ h1{margin:0;font-size:clamp(38px,9vw,76px);line-height:.98;font-weight:900;lette
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;transition:transform .12s ease,border-color .12s ease}
 .card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--gold);outline:none}
-.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.card img{width:100%;aspect-ratio:4/3;display:block;background:#000}
+.card img.shot{object-fit:cover}
+.card img.marq{object-fit:contain;padding:14px 10px;background:#0d0d14}
 .card .meta{padding:9px 11px 12px}
 .card .t{font-weight:800;font-size:16px;line-height:1.2}
-.card .y{color:var(--dim);font-size:13px;margin-top:2px}
+.card .y{color:var(--dim);font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .pin{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#1a0010;background:var(--cyan);border-radius:5px;padding:2px 6px;margin-bottom:6px}
 .how{margin:26px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#111119}
 .how h2{margin:0 0 8px;font-size:20px}
@@ -133,7 +135,7 @@ function render(){
     b.type='button';b.className='card';
     b.setAttribute('aria-label','Play '+g.title+(g.year?', '+g.year:''));
     const art=g.screen||g.marquee;
-    b.innerHTML=(art?'<img loading="lazy" src="'+art+'" alt="">':'')+'<div class="meta">'+(g.pinball?'<span class="pin">PINBALL</span>':'')+'<div class="t">'+esc(g.title)+'</div><div class="y">'+esc([g.year,g.maker].filter(Boolean).join(' · '))+'</div></div>';
+    b.innerHTML=(art?'<img loading="lazy" class="'+(g.screen?'shot':'marq')+'" src="'+art+'" alt="">':'')+'<div class="meta">'+(g.pinball?'<span class="pin">PINBALL</span>':'')+'<div class="t">'+esc(g.title)+'</div><div class="y">'+esc([g.year,g.maker].filter(Boolean).join(' · '))+'</div></div>';
     b.onclick=()=>play(g);
     grid.appendChild(b);
   });
