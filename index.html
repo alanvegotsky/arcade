@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Erwin's Arcade</title>
+<meta name="description" content="A wall of classic arcade machines you can play right in the browser.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f6f2ea;--dim:#a9a5bb;--bg:#08080e;--card:#15151f;--line:#2c2c3d;--gold:#ffd166;--pink:#ff4d9d;--cyan:#3ddad7}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1a1030 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:400 18px/1.5 ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:26px 18px 70px}
+.top{text-align:center;margin:8px 0 22px}
+h1{margin:0;font-size:clamp(38px,9vw,76px);line-height:.98;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 22px rgba(255,209,102,.45),0 4px 0 #7a3b00}
+.lede{margin:12px auto 0;max-width:30ch;color:var(--dim);font-size:17px}
+.player{margin:0 0 26px;padding:14px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#191925,#111119);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.player[hidden]{display:none}
+.marquee{display:none;justify-content:center;margin:-2px 0 12px}
+.marquee.on{display:flex}
+.marquee img{max-width:100%;max-height:78px;border-radius:8px;filter:drop-shadow(0 0 14px rgba(255,77,157,.35))}
+.screen{position:relative;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #33334a,0 0 34px rgba(61,218,215,.16)}
+.screen iframe{display:block;width:100%;height:min(64vw,470px);border:0;background:#000}
+.playerbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+.playerbar h2{margin:0;font-size:24px;line-height:1.15}
+.playerbar p{margin:2px 0 0;color:var(--dim);font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:12px 16px;border-radius:11px;border:1px solid var(--line);background:#20202e;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:48px}
+.btn:hover{background:#2a2a3d}
+.btn.gold{background:var(--gold);color:#241a00;border-color:#e2b23f}
+.tools{display:grid;gap:12px;margin:0 0 18px}
+.search{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#12121b;color:var(--ink)}
+.search::placeholder{color:#7d7a90}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:15px;font-weight:700;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#12121b;color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#1a0010}
+.count{color:var(--dim);font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;transition:transform .12s ease,border-color .12s ease}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--gold);outline:none}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.card .meta{padding:9px 11px 12px}
+.card .t{font-weight:800;font-size:16px;line-height:1.2}
+.card .y{color:var(--dim);font-size:13px;margin-top:2px}
+.card .pin{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#1a0010;background:var(--cyan);border-radius:5px;padding:2px 6px;margin-bottom:6px}
+.how{margin:26px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#111119}
+.how h2{margin:0 0 8px;font-size:20px}
+.how ul{margin:0;padding-left:20px;color:var(--dim)}
+.how li{margin:4px 0}
+footer{margin-top:26px;color:#8b879c;font-size:14px;line-height:1.6}
+footer a{color:var(--cyan)}
+a{color:var(--cyan)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Erwin&#39;s Arcade</h1>
+    <p class="lede">A wall of old arcade machines. Tap one and it plays right here.</p>
+  </header>
+
+  <section class="player" id="player" hidden aria-live="polite">
+    <div class="marquee" id="marquee"><img id="mimg" alt=""></div>
+    <div class="screen"><iframe id="frame" title="Game screen" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+    <div class="playerbar">
+      <div><h2 id="ptitle"></h2><p id="pmeta"></p></div>
+      <div class="acts"><a class="btn" id="popen" href="#" target="_blank" rel="noopener">Bigger screen</a><button class="btn" id="pclose" type="button">Close</button></div>
+    </div>
+  </section>
+
+  <section class="tools">
+    <label class="sr" for="q">Search games</label>
+    <input class="search" id="q" type="search" placeholder="Search a game" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="how">
+    <h2>How to play</h2>
+    <ul>
+      <li>Click the game screen once, then use the keyboard.</li>
+      <li>Arrow keys move. Ctrl and Alt are the buttons.</li>
+      <li>5 puts in a coin, 1 starts a one-player game.</li>
+      <li>On a phone there are no keys, so use a computer for the best game.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Every machine here plays from the <a href="https://archive.org/details/internetarcade" target="_blank" rel="noopener">Internet Archive&#39;s free arcade</a>, in its own browser emulator. Nothing is downloaded or stored on this page. There are about 2,600 more games in their collection.</p>
+  </footer>
+</main>
+<script>
+const GAMES=[{"id":"arcade_invaders","title":"Space Invaders","year":1978,"maker":"Taito - Midway","screen":"assets/arcade_invaders-screen.webp","marquee":"assets/arcade_invaders-marquee.webp","pinball":false},{"id":"arcade_invadpt2","title":"Space Invaders Part II","year":1979,"maker":"Taito","screen":"assets/arcade_invadpt2-screen.webp","marquee":"assets/arcade_invadpt2-marquee.webp","pinball":false},{"id":"arcade_sundance","title":"Sundance","year":1979,"maker":"Cinematronics","screen":"assets/arcade_sundance-screen.webp","marquee":"assets/arcade_sundance-marquee.webp","pinball":false},{"id":"arcade_berzerk","title":"Berzerk","year":1980,"maker":"Stern Electronics","marquee":"assets/arcade_berzerk-marquee.webp","pinball":false},{"id":"arcade_centiped","title":"Centipede","year":1980,"maker":"Atari","screen":"assets/arcade_centiped-screen.webp","marquee":"assets/arcade_centiped-marquee.webp","pinball":false},{"id":"arcade_defender","title":"Defender","year":1980,"maker":"Williams","screen":"assets/arcade_defender-screen.webp","marquee":"assets/arcade_defender-marquee.webp","pinball":false},{"id":"arcade_missile","title":"Missile Command","year":1980,"maker":"Atari","screen":"assets/arcade_missile-screen.webp","marquee":"assets/arcade_missile-marquee.webp","pinball":false},{"id":"arcade_phoenix","title":"Phoenix","year":1980,"maker":"Amstar","marquee":"assets/arcade_phoenix-marquee.webp","pinball":false},{"id":"arcade_ripoff","title":"Rip Off","year":1980,"maker":"Cinematronics","screen":"assets/arcade_ripoff-screen.webp","marquee":"assets/arcade_ripoff-marquee.webp","pinball":false},{"id":"arcade_starcas","title":"Star Castle","year":1980,"maker":"Cinematronics","screen":"assets/arcade_starcas-screen.webp","marquee":"assets/arcade_starcas-marquee.webp","pinball":false},{"id":"arcade_tempest","title":"Tempest","year":1980,"maker":"Atari","screen":"assets/arcade_tempest-screen.webp","pinball":false},{"id":"arcade_wow","title":"Wizard of Wor","year":1980,"maker":"Dave Nutting Associates / Midway","screen":"assets/arcade_wow-screen.webp","marquee":"assets/arcade_wow-marquee.webp","pinball":false},{"id":"arcade_astrob","title":"Astro Blaster","year":1981,"maker":"Sega","marquee":"assets/arcade_astrob-marquee.webp","pinball":false},{"id":"arcade_frenzy","title":"Frenzy","year":1981,"maker":"Stern Electronics","marquee":"assets/arcade_frenzy-marquee.webp","pinball":false},{"id":"arcade_gorf","title":"Gorf","year":1981,"maker":"Midway","screen":"assets/arcade_gorf-screen.webp","marquee":"assets/arcade_gorf-marquee.webp","pinball":false},{"id":"arcade_ladybug","title":"Lady Bug","year":1981,"maker":"Universal","marquee":"assets/arcade_ladybug-marquee.webp","pinball":false},{"id":"arcade_nrallyx","title":"New Rally-X","year":1981,"maker":"Namco","screen":"assets/arcade_nrallyx-screen.webp","marquee":"assets/arcade_nrallyx-marquee.webp","pinball":false},{"id":"arcade_bwidow","title":"Black Widow","year":1982,"maker":"Atari","screen":"assets/arcade_bwidow-screen.webp","marquee":"assets/arcade_bwidow-marquee.webp","pinball":false},{"id":"arcade_digdug","title":"Dig Dug","year":1982,"maker":"Namco","screen":"assets/arcade_digdug-screen.webp","marquee":"assets/arcade_digdug-marquee.webp","pinball":false},{"id":"arcade_foodf","title":"Food Fight","year":1982,"maker":"General Computer Corporation","screen":"assets/arcade_foodf-screen.webp","marquee":"assets/arcade_foodf-marquee.webp","pinball":false},{"id":"arcade_gravitar","title":"Gravitar","year":1982,"maker":"Atari","screen":"assets/arcade_gravitar-screen.webp","marquee":"assets/arcade_gravitar-marquee.webp","pinball":false},{"id":"arcade_joust","title":"Joust","year":1982,"maker":"Williams","screen":"assets/arcade_joust-screen.webp","marquee":"assets/arcade_joust-marquee.webp","pinball":false},{"id":"arcade_junglek","title":"Jungle King","year":1982,"maker":"Taito Corporation","screen":"assets/arcade_junglek-screen.webp","marquee":"assets/arcade_junglek-marquee.webp","pinball":false},{"id":"arcade_kangaroo","title":"Kangaroo","year":1982,"maker":"Sun Electronics","screen":"assets/arcade_kangaroo-screen.webp","marquee":"assets/arcade_kangaroo-marquee.webp","pinball":false},{"id":"arcade_milliped","title":"Millipede","year":1982,"maker":"Atari","screen":"assets/arcade_milliped-screen.webp","marquee":"assets/arcade_milliped-marquee.webp","pinball":false},{"id":"arcade_mpatrol","title":"Moon Patrol","year":1982,"maker":"Irem","marquee":"assets/arcade_mpatrol-marquee.webp","pinball":false},{"id":"arcade_mrdo","title":"Mr. Do!","year":1982,"maker":"Universal","marquee":"assets/arcade_mrdo-marquee.webp","pinball":false},{"id":"arcade_polepos","title":"Pole Position","year":1982,"maker":"Namco","screen":"assets/arcade_polepos-screen.webp","marquee":"assets/arcade_polepos-marquee.webp","pinball":false},{"id":"arcade_qbert","title":"Q*bert","year":1982,"maker":"Gottlieb","marquee":"assets/arcade_qbert-marquee.webp","pinball":false},{"id":"arcade_quantum","title":"Quantum","year":1982,"maker":"General Computer Corporation","screen":"assets/arcade_quantum-screen.webp","marquee":"assets/arcade_quantum-marquee.webp","pinball":false},{"id":"arcade_robotron","title":"Robotron","year":1982,"maker":"Williams / Vid Kidz","screen":"assets/arcade_robotron-screen.webp","marquee":"assets/arcade_robotron-marquee.webp","pinball":false},{"id":"arcade_sinistar","title":"Sinistar","year":1982,"maker":"Williams","screen":"assets/arcade_sinistar-screen.webp","marquee":"assets/arcade_sinistar-marquee.webp","pinball":false},{"id":"arcade_tron","title":"Tron","year":1982,"maker":"Bally Midway","screen":"assets/arcade_tron-screen.webp","marquee":"assets/arcade_tron-marquee.webp","pinball":false},{"id":"arcade_xevious","title":"Xevious","year":1982,"maker":"Namco","screen":"assets/arcade_xevious-screen.webp","marquee":"assets/arcade_xevious-marquee.webp","pinball":false},{"id":"arcade_zaxxon","title":"Zaxxon","year":1982,"maker":"Sega","marquee":"assets/arcade_zaxxon-marquee.webp","pinball":false},{"id":"arcade_cbtime","title":"BurgerTime","year":1983,"maker":"Data East Corporation","screen":"assets/arcade_cbtime-screen.webp","marquee":"assets/arcade_cbtime-marquee.webp","pinball":false},{"id":"arcade_commsega","title":"Commando","year":1983,"maker":"Sega","screen":"assets/arcade_commsega-screen.webp","marquee":"assets/arcade_commsega-marquee.webp","pinball":false},{"id":"arcade_congo","title":"Congo Bongo","year":1983,"maker":"Sega","marquee":"assets/arcade_congo-marquee.webp","pinball":false},{"id":"arcade_ccastles","title":"Crystal Castles","year":1983,"maker":"Atari","screen":"assets/arcade_ccastles-screen.webp","marquee":"assets/arcade_ccastles-marquee.webp","pinball":false},{"id":"arcade_dotron","title":"Discs of Tron","year":1983,"maker":"Bally Midway","screen":"assets/arcade_dotron-screen.webp","marquee":"assets/arcade_dotron-marquee.webp","pinball":false},{"id":"arcade_flipjack","title":"Flipper Jack","year":1983,"maker":"Jackson Co., Ltd.","screen":"assets/arcade_flipjack-screen.webp","pinball":true},{"id":"arcade_irobot","title":"I, Robot","year":1983,"maker":"Atari","screen":"assets/arcade_irobot-screen.webp","marquee":"assets/arcade_irobot-marquee.webp","pinball":false},{"id":"arcade_mhavoc","title":"Major Havoc","year":1983,"maker":"Atari","screen":"assets/arcade_mhavoc-screen.webp","marquee":"assets/arcade_mhavoc-marquee.webp","pinball":false},{"id":"arcade_spyhunt","title":"Spy Hunter","year":1983,"maker":"Bally Midway","screen":"assets/arcade_spyhunt-screen.webp","marquee":"assets/arcade_spyhunt-marquee.webp","pinball":false},{"id":"arcade_1942","title":"1942","year":1984,"maker":"Capcom","screen":"assets/arcade_1942-screen.webp","marquee":"assets/arcade_1942-marquee.webp","pinball":false},{"id":"arcade_marble","title":"Marble Madness","year":1984,"maker":"Atari Games","screen":"assets/arcade_marble-screen.webp","marquee":"assets/arcade_marble-marquee.webp","pinball":false},{"id":"arcade_paperboy","title":"Paperboy","year":1984,"maker":"Atari Games","marquee":"assets/arcade_paperboy-marquee.webp","pinball":false},{"id":"arcade_rbtapper","title":"Root Beer Tapper","year":1984,"maker":"Bally Midway","screen":"assets/arcade_rbtapper-screen.webp","marquee":"assets/arcade_rbtapper-marquee.webp","pinball":false},{"id":"arcade_gauntlet","title":"Gauntlet","year":1985,"maker":"Atari Games","screen":"assets/arcade_gauntlet-screen.webp","marquee":"assets/arcade_gauntlet-marquee.webp","pinball":false},{"id":"arcade_sharrier","title":"Space Harrier","year":1985,"maker":"Sega","screen":"assets/arcade_sharrier-screen.webp","marquee":"assets/arcade_sharrier-marquee.webp","pinball":false},{"id":"arcade_csprint","title":"Championship Sprint","year":1986,"maker":"Atari Games","screen":"assets/arcade_csprint-screen.webp","marquee":"assets/arcade_csprint-marquee.webp","pinball":false},{"id":"arcade_hopmappy","title":"Hopping Mappy","year":1986,"maker":"Namco","screen":"assets/arcade_hopmappy-screen.webp","pinball":false},{"id":"arcade_joust2","title":"Joust 2 - Survival of the Fittest","year":1986,"maker":"Williams","screen":"assets/arcade_joust2-screen.webp","marquee":"assets/arcade_joust2-marquee.webp","pinball":false},{"id":"arcade_outrun","title":"Out Run","year":1986,"maker":"Sega","screen":"assets/arcade_outrun-screen.webp","marquee":"assets/arcade_outrun-marquee.webp","pinball":false},{"id":"arcade_rampage","title":"Rampage","year":1986,"maker":"Bally Midway","screen":"assets/arcade_rampage-screen.webp","marquee":"assets/arcade_rampage-marquee.webp","pinball":false},{"id":"arcade_ssprint","title":"Super Sprint","year":1986,"maker":"Atari Games","screen":"assets/arcade_ssprint-screen.webp","marquee":"assets/arcade_ssprint-marquee.webp","pinball":false},{"id":"arcade_1943mii","title":"1943: The Battle of Midway","year":1987,"maker":"Capcom","screen":"assets/arcade_1943mii-screen.webp","marquee":"assets/arcade_1943mii-marquee.webp","pinball":false},{"id":"arcade_aburner2","title":"After Burner II","year":1987,"maker":"Sega","screen":"assets/arcade_aburner2-screen.webp","marquee":"assets/arcade_aburner2-marquee.webp","pinball":false},{"id":"arcade_blstroid","title":"Blasteroids","year":1987,"maker":"Atari Games","screen":"assets/arcade_blstroid-screen.webp","marquee":"assets/arcade_blstroid-marquee.webp","pinball":false},{"id":"arcade_dspirit","title":"Dragon Spirit","year":1987,"maker":"Namco","screen":"assets/arcade_dspirit-screen.webp","marquee":"assets/arcade_dspirit-marquee.webp","pinball":false},{"id":"arcade_galaga88","title":"Galaga '88","year":1987,"maker":"Namco","screen":"assets/arcade_galaga88-screen.webp","marquee":"assets/arcade_galaga88-marquee.webp","pinball":false},{"id":"arcade_pacmania","title":"Pac-Mania","year":1987,"maker":"Namco","screen":"assets/arcade_pacmania-screen.webp","marquee":"assets/arcade_pacmania-marquee.webp","pinball":false},{"id":"arcade_roadblst","title":"Road Blasters","year":1987,"maker":"Atari Games","screen":"assets/arcade_roadblst-screen.webp","marquee":"assets/arcade_roadblst-marquee.webp","pinball":false},{"id":"arcade_shinobi","title":"Shinobi","year":1987,"maker":"Sega","screen":"assets/arcade_shinobi-screen.webp","marquee":"assets/arcade_shinobi-marquee.webp","pinball":false},{"id":"arcade_cyberbal","title":"Cyberball","year":1988,"maker":"Atari Games","screen":"assets/arcade_cyberbal-screen.webp","marquee":"assets/arcade_cyberbal-marquee.webp","pinball":false},{"id":"arcade_pc_pinbt","title":"PinBot","year":1988,"maker":"Rare","screen":"assets/arcade_pc_pinbt-screen.webp","marquee":"assets/arcade_pc_pinbt-marquee.webp","pinball":true},{"id":"arcade_pdrift","title":"Power Drift","year":1988,"maker":"Sega","screen":"assets/arcade_pdrift-screen.webp","marquee":"assets/arcade_pdrift-marquee.webp","pinball":false},{"id":"arcade_klax","title":"Klax","year":1989,"maker":"Atari Games","screen":"assets/arcade_klax-screen.webp","marquee":"assets/arcade_klax-marquee.webp","pinball":false},{"id":"arcade_stunrun","title":"S.T.U.N. Runner","year":1989,"maker":"Atari Games","screen":"assets/arcade_stunrun-screen.webp","marquee":"assets/arcade_stunrun-marquee.webp","pinball":false},{"id":"arcade_shdancer","title":"Shadow Dancer","year":1989,"maker":"Sega","screen":"assets/arcade_shdancer-screen.webp","marquee":"assets/arcade_shdancer-marquee.webp","pinball":false},{"id":"arcade_spbactn","title":"Super Pinball Action","year":1991,"maker":"Tecmo","screen":"assets/arcade_spbactn-screen.webp","pinball":true},{"id":"arcade_pwrflip","title":"Power Flipper Pinball","year":1994,"maker":"Excellent System","screen":"assets/arcade_pwrflip-screen.webp","pinball":true}];
+const pin=GAMES.filter(g=>g.pinball);
+const grid=document.getElementById('grid'), chips=document.getElementById('chips'), count=document.getElementById('count'), q=document.getElementById('q');
+const player=document.getElementById('player'), frame=document.getElementById('frame'), ptitle=document.getElementById('ptitle'), pmeta=document.getElementById('pmeta'), popen=document.getElementById('popen');
+const marquee=document.getElementById('marquee'), mimg=document.getElementById('mimg');
+let filter='all', term='', current=null;
+const CHIPS=[['all','All '+GAMES.length],['pinball','Pinball '+pin.length],['70s','1970s'],['80s','1980s'],['90s','1990s']];
+CHIPS.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=label;b.dataset.id=id;b.setAttribute('aria-pressed',id==='all');b.onclick=()=>{filter=id;[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===id));render();};chips.appendChild(b);});
+q.addEventListener('input',()=>{term=q.value.trim().toLowerCase();render();});
+function pass(g){
+  if(filter==='pinball'&&!g.pinball) return false;
+  if(filter==='70s'&&!(g.year&&g.year<1980)) return false;
+  if(filter==='80s'&&!(g.year>=1980&&g.year<1990)) return false;
+  if(filter==='90s'&&!(g.year>=1990)) return false;
+  if(term){const s=(g.title+' '+(g.maker||'')+' '+(g.year||'')).toLowerCase();return s.includes(term);}
+  return true;
+}
+function play(g){
+  current=g;
+  player.hidden=false;
+  ptitle.textContent=g.title+(g.year?' ('+g.year+')':'');
+  pmeta.textContent=[g.maker,g.pinball?'pinball machine':'arcade'].filter(Boolean).join(' · ');
+  popen.href='https://archive.org/details/'+g.id;
+  if(g.marquee){mimg.src=g.marquee;mimg.alt=g.title+' marquee';marquee.classList.add('on');}
+  else{marquee.classList.remove('on');mimg.removeAttribute('src');}
+  frame.src='https://archive.org/embed/'+g.id+'?autoplay=1';
+  player.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('pclose').onclick=()=>{frame.src='about:blank';player.hidden=true;current=null;};
+function render(){
+  const list=GAMES.filter(pass);
+  grid.innerHTML='';
+  list.forEach(g=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='card';
+    b.setAttribute('aria-label','Play '+g.title+(g.year?', '+g.year:''));
+    const art=g.screen||g.marquee;
+    b.innerHTML=(art?'<img loading="lazy" src="'+art+'" alt="">':'')+'<div class="meta">'+(g.pinball?'<span class="pin">PINBALL</span>':'')+'<div class="t">'+esc(g.title)+'</div><div class="y">'+esc([g.year,g.maker].filter(Boolean).join(' · '))+'</div></div>';
+    b.onclick=()=>play(g);
+    grid.appendChild(b);
+  });
+  count.textContent=list.length+(list.length===1?' game':' games');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+render();
+</script>
+</body>
+</html>
